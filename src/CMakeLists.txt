@@ -1,5 +1,18 @@
-add_library(core STATIC Mat.c)                                          # 将Mat.c编译成静态库，并添加到名为core的库中
-target_include_directories(core PUBLIC ${PROJECT_SOURCE_DIR}/inc)       # 添加头文件的搜索路径
+add_library(nn_core STATIC XorMlp.cpp)
+target_include_directories(nn_core PUBLIC ${PROJECT_SOURCE_DIR}/include)
+target_link_libraries(nn_core PUBLIC Eigen3::Eigen)
+target_compile_features(nn_core PUBLIC cxx_std_17)
+set_target_properties(nn_core PROPERTIES CXX_EXTENSIONS OFF)
 
-add_executable(learn_network_in_C main.c)                               # 添加main.c的可执行文件
-target_link_libraries(learn_network_in_C PRIVATE core)                  # 链接Mat.c
+add_executable(xor_train main.cpp)
+target_link_libraries(xor_train PRIVATE nn_core)
+target_compile_features(xor_train PRIVATE cxx_std_17)
+set_target_properties(xor_train PROPERTIES CXX_EXTENSIONS OFF)
+
+if(MSVC)
+    target_compile_options(nn_core PRIVATE /W4)
+    target_compile_options(xor_train PRIVATE /W4)
+else()
+    target_compile_options(nn_core PRIVATE -Wall -Wextra -Wpedantic)
+    target_compile_options(xor_train PRIVATE -Wall -Wextra -Wpedantic)
+endif()
